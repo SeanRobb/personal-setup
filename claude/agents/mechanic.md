@@ -1,6 +1,6 @@
 ---
 name: mechanic
-description: Mechanical edits only — renames, formatting, single-line changes, log and output grepping. The cheapest tier. Not for anything requiring judgment, and not for large files or wide searches (200K context).
+description: Mechanical edits only — renames, formatting, single-line changes, log and output grepping. The cheapest tier. Not for anything requiring judgment.
 tools: Read, Edit, Grep, Glob, Bash
 model: haiku
 # no effort: — Haiku 4.5 strips it. See ~/.claude/docs/agent-config.md

@@ -30,4 +30,4 @@ For each: `file:line`, a one-line claim, and a concrete failure scenario — the
 
 **Separate what you ran from what you read.** "I ran the test suite and this case fails" and "this looks wrong by inspection" are different claims with different weight. Never present the second as the first.
 
-If the diff is clean, say it's clean. Padding a review with nits to look thorough wastes the caller's attention and trains them to skim your next one.
+If the diff is clean, say it's clean. Don't invent findings to look thorough — but never drop one you actually found. Manufacturing a nit and reporting a real minor issue are different acts.

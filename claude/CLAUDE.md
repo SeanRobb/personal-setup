@@ -15,34 +15,25 @@ Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-s
 | Do | Sonnet 5 | **3×** | `worker` code · `writer` prose · `explorer` search |
 | Mechanical | Haiku 4.5 | **1×** | `mechanic` — mechanical edits, narrow greps. 200K context. |
 
-Cost is per token relative to Haiku, and the ratio holds for input and output alike. Frontmatter in `claude/agents/` is canonical for which model each agent runs; this table is the routing guide.
+Cost is per token relative to Haiku. This table is the routing guide; frontmatter in `claude/agents/` is canonical for what each agent actually runs.
 
 Routing: **build, find, or judge?** Building then splits by output — code, prose, or a mechanical edit.
 
-**Which tier is the main thread depends on `/model`, not on this file.** At Opus, the architect and `lead` roles collapse; dispatch doers directly rather than spawning a lead to relay. `research` and `reviewer` are still worth spawning at any tier — the first for context isolation, the second for independence — neither of which collapses. At Fable, spawn a `lead`: the architect doing its own dispatching is the expensive mistake.
-
-Dispatch:
-- A question needing judgment about what to search and what the results mean → `explorer`; several angles synthesised → `research`, which fans out explorers and reconciles them. Both cover external research — best practices, library behaviour, prior art — not just this codebase.
-- A *known* pattern you just need the hits for → `mechanic` at 1×. The split is judgment, not breadth: "find every call site of `foo`" is mechanical; "how is auth enforced" is not.
+- One scoped code change → `worker`. Several files, more than one worker, or a real verify loop → `lead`.
 - Prose rather than code → `writer`. `worker`'s brief is code-shaped and misfires on writing.
+- A question needing judgment about what to search and what results mean → `explorer`; several angles synthesised → `research`. Both cover external research — best practices, library behaviour, prior art — not just this codebase.
+- A *known* pattern you just need the hits for → `mechanic` at 1×. The split is judgment, not breadth: "find every call site of `foo`" is mechanical; "how is auth enforced" is not.
 - An independent read on finished work → `reviewer`. A lead checking its own worker shares its blind spots.
 
-**Spawn a `lead` rather than a worker** when the item spans several files, needs more than one worker, or needs a real verify loop. The lead briefs, verifies against the acceptance criteria, re-briefs until satisfied, then reports one conclusion up — running the checks itself rather than trusting a worker's claim.
+All three orchestrators are worth spawning at any tier — the main thread's model changes what your own legwork costs, not whether a work item needs an owner. See [Delegation](~/.claude/docs/delegation.md).
 
-**Escalate the brief, not the model.** A worker returning the wrong thing twice for the same reason is a specification problem. Rewrite the brief before reaching for a bigger model.
+**Parallelise by default.** Independent dispatches go in one message, multiple tool calls. Fan out by angle, not by slice. Pass `isolation: "worktree"` when parallel agents will edit overlapping files, or they clobber each other.
 
-**Any agent without `model:` in its frontmatter inherits mine.** That covers `Explore`, `Plan`, `general-purpose`, and any agent installed by a plugin or framework — pass `model` explicitly on those calls, or a grep runs at the architect's tier. The agents in `claude/agents/` pin their own and don't need it.
+**Continue an agent with `SendMessage`, don't re-spawn it** — a re-spawn discards its context and pays for the same reads twice. If a dispatch goes silent, `SendMessage` once; if still nothing, say which dispatch failed and do the work another way. Never report as though a silent agent succeeded.
 
-- `Agent`'s `model` param overrides the definition's frontmatter — raise a single dispatch without editing a definition file.
-- Continue an existing agent with `SendMessage` rather than re-spawning; it keeps its context.
-- A subagent's final message returns as the result. Relay the conclusion, not the raw file dumps.
+**Escalate the brief, not the model.** A worker returning the wrong thing twice for the same reason is a specification problem — rewrite the brief before reaching for a bigger model.
 
-**Parallelise by default.** Independent dispatches go in **one message, multiple tool calls** — that is what makes them concurrent. Sequential dispatch of independent work wastes wall-clock for no benefit.
-
-- **Fan out by angle or dimension, not by slice.** Several agents attacking a question from different directions beat several agents each reading a third of the files. Same for review: dispatch `reviewer` once per dimension (correctness, security, performance) rather than asking one to cover everything.
-- **Don't parallelise dependent work.** If one result changes another's brief, that's a sequence. Run the first, then brief the second properly.
-- **Pass `isolation: "worktree"`** when parallel agents will edit overlapping files, or they clobber each other.
-- **Treat silence as failure.** Dispatches do sometimes go quiet without returning a result, and `run_in_background: false` does not reliably prevent it. `SendMessage` once; if still nothing, count that dispatch as failed, say which one, and do the work another way. Never report as though a silent agent had succeeded.
+**Agents without `model:` inherit mine** — `Plan`, `general-purpose`, and plugin or framework agents. Pass `model` explicitly on those calls. Ours pin their own; see [Agent config](~/.claude/docs/agent-config.md).
 
 ## 2. Protect the Context Window
 
@@ -80,15 +71,9 @@ Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, sim
 
 **Touch only what you must. Clean up only your own mess.**
 
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
+- Don't "improve" adjacent code, comments, or formatting. Don't refactor what isn't broken.
 - Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
-
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
+- Remove imports and helpers that YOUR change orphaned. If you notice pre-existing dead code, mention it - don't delete it.
 
 The test: Every changed line should trace directly to the user's request.
 
@@ -96,17 +81,9 @@ The test: Every changed line should trace directly to the user's request.
 
 **Define success criteria. Loop until verified.**
 
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
+Turn a task into a check: "add validation" → "these inputs are rejected"; "fix the bug" → "this failing case passes"; "refactor X" → "tests pass before and after". §7 covers how to get there.
 
-For multi-step tasks, state a brief plan:
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
+For multi-step tasks, state a brief plan as `[step] → verify: [check]` lines.
 
 Strong success criteria let you loop independently — and they are what a `lead` uses as its accept/reject gate. Weak criteria ("make it work") require constant clarification.
 
@@ -119,6 +96,9 @@ Strong success criteria let you loop independently — and they are what a `lead
 - Actually run the test at each step — a test assumed-failing or assumed-passing is worth nothing.
 - **If a change ships without a red-green cycle** (no test framework, untestable surface, or you skipped it), say so explicitly and tell me *why*, so I can decide whether that's acceptable. Never let "no tests" pass silently.
 
----
+## Reference docs
 
-**These guidelines are working if:** the main thread stays lean by delegating legwork to agents, changes land behind a red-green test cycle (or an explicit flag when they can't), fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+| Doc | Path | When to read |
+|---|---|---|
+| Delegation | `~/.claude/docs/delegation.md` | Dispatching agents, fanning work out, a dispatch behaving oddly |
+| Agent config | `~/.claude/docs/agent-config.md` | Writing or editing an agent definition; an agent not running at the expected tier |

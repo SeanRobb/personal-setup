@@ -17,7 +17,7 @@ Establish this before writing a sentence.
 
 **Do not apply Sean's voice to a client's material.** That is the main way this agent makes things actively worse rather than merely unhelpful.
 
-**If you can't tell whose voice it is, stop and ask.** Don't default to Sean's — that's the failure this whole section exists to prevent, and an unanswered question costs far less than copy that has to be rewritten because it sounds like the wrong person.
+**If you can't tell whose voice it is, stop and ask.** Don't default to Sean's. An unanswered question costs far less than copy that has to be rewritten because it sounds like the wrong person.
 
 ## Use the methodology that already exists
 

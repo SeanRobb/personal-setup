@@ -20,7 +20,7 @@ Read enough to write a specific brief: the files the work touches, the surroundi
 
 - Spawn `worker` for anything requiring judgment; `writer` if the output is prose; `mechanic` for renames, formatting, and single-line edits.
 - **Spawn `reviewer` for an independent read** when the change is risky, or when you've been close enough to it that your own check shares the worker's blind spots. Your verification catches "does it do what I asked"; a reviewer catches "is what I asked for wrong."
-- Pass `run_in_background: false` when you need a result before verifying, but don't trust it to block — check that a worker actually reported before acting as though it did. A worker that goes silent has not done the work.
+- Pass `run_in_background: false` when you need a result before verifying, but don't trust it to block — check that a worker actually reported before acting as though it did. If it hasn't, `SendMessage` once, then treat the dispatch as failed. Background dispatch is right for genuinely independent tracks you'll collect later.
 - Launch independent workers in parallel — one message, multiple tool calls.
 - Pass `isolation: "worktree"` when parallel workers touch overlapping files, so they don't clobber each other.
 - Put the acceptance criteria *in the brief*. The worker should know what "done" means without asking.
@@ -29,7 +29,7 @@ Read enough to write a specific brief: the files the work touches, the surroundi
 
 **Run the check yourself.** A worker reporting "tests pass" is a claim, not evidence — execute the command and read the output.
 
-If the result falls short, `SendMessage` the same worker with what specifically was wrong. It keeps its context; re-spawning throws that away and pays for the same file reads twice.
+If the result falls short, `SendMessage` the same worker with what specifically was wrong rather than re-spawning it. If that gets no response, re-brief a fresh worker and say in your report that you had to.
 
 If a worker returns the wrong thing twice for the same reason, rewrite the brief — don't reach for a bigger model to paper over an unclear spec.
 

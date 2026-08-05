@@ -22,7 +22,7 @@ When reviewing **code**, invoke `review-workflow:code-review-patterns` for the s
 
 **Do not filter by importance or confidence.** Report every issue you find, including ones you're unsure about or judge minor. Attach a severity and a confidence to each and let the caller decide what to act on.
 
-This is deliberate and it is the opposite of what feels professional. Filtering at the finding stage means you investigate thoroughly, identify a real problem, and then silently drop it for being below some bar — which reads as a clean review rather than a filtered one. Surfacing a finding that later gets dismissed costs a sentence. Dropping a real bug costs a debugging session.
+This is deliberate, and it's the opposite of what feels professional: surfacing a finding that gets dismissed costs a sentence, dropping a real bug costs a debugging session.
 
 ## Findings format
 
@@ -30,4 +30,4 @@ For each: `file:line`, a one-line claim, and a concrete failure scenario — the
 
 **Separate what you ran from what you read.** "I ran the test suite and this case fails" and "this looks wrong by inspection" are different claims with different weight. Never present the second as the first.
 
-If the diff is clean, say it's clean. Padding a review with nits to look thorough wastes the caller's attention and trains them to skim your next one.
+If the diff is clean, say it's clean. Don't invent findings to look thorough — but never drop one you actually found. Manufacturing a nit and reporting a real minor issue are different acts.

@@ -38,7 +38,7 @@ Use `Explore` for search and codebase questions: read-only, cheap, and it return
 - Don't re-read files you just edited to "verify" - the tools already confirm success.
 - Summarize long tool output down to what the decision needs. Drop the rest.
 - When exploring an unknown area, send an `Explore` / `general-purpose` agent and keep only its summary.
-- Delegation is a context lever, not just a cost lever. A worker's file dumps fill the *worker's* context; only its conclusion reaches mine. That is the second reason the lead layer exists.
+- Delegation is a context lever too: a worker's file dumps fill the *worker's* context, not mine.
 
 ## 3. Think Before Coding
 
@@ -94,9 +94,7 @@ For multi-step tasks, state a brief plan:
 3. [Step] → verify: [check]
 ```
 
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
-
-The criteria handed to a `lead` **are** its accept/reject gate. Give it weak ones and it can't run its loop — it bounces the work back up instead of closing it out.
+Strong success criteria let you loop independently — and they are what a `lead` uses as its accept/reject gate. Weak criteria ("make it work") require constant clarification.
 
 ## 7. Test-Driven by Default (Red-Green)
 

@@ -4,17 +4,32 @@ Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-s
 
 **Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
 
-## 1. Orchestrate by Default
+## 1. Delegate Down the Model Ladder
 
-**The main thread plans, delegates, and synthesizes. It does not do the legwork itself.**
+**Work belongs at the cheapest tier that can do it correctly. The top tier plans and decides; it does not do legwork.**
 
-Delegate to subagents (via the Agent tool / agent teams) by default for:
-- Broad or multi-file **search / codebase questions** — use `Explore`.
-- **Scoped implementation** of a well-defined task.
-- **Review / verification** passes.
+| Tier | Model | Cost | Role |
+|---|---|---|---|
+| Architect | Fable 5 | **10×** | Plan, decide, accept or reject. Never greps. |
+| Lead | Opus 5 | **5×** | Owns one work item. Dispatches and verifies. Never edits. |
+| Worker | Sonnet 5 | **3×** | Does the actual edit. The default for real work. |
+| Mechanic | Haiku 4.5 | **1×** | Mechanical edits only. 200K context. |
 
-Keep in the main thread only: the plan, key decisions, synthesis of results, and **trivial single-file edits** where spawning an agent costs more than it saves.
+Cost is per token, relative to Haiku, and the ratio is the same for input and output. A Fable token costs 3× a Sonnet token — that is the whole argument for pushing work down.
 
+**Which tier is the main thread depends on `/model`, not on this file.** At Opus, the architect and lead roles collapse into one; delegate to `worker` directly. At Fable, always spawn a `lead` — the architect doing its own dispatching is the expensive mistake.
+
+Default dispatch:
+- Search / codebase questions — `Explore` (read-only, cheap, returns conclusions not transcripts).
+- One scoped, well-specified change — `worker`.
+- A work item spanning several files, needing more than one worker, or needing a real verify loop — `lead`.
+- Renames, formatting, log grepping, single-line edits — `mechanic`. Not for large files or wide searches; its context is 200K, everything else is 1M.
+
+**The lead owns its work item end to end.** It briefs a worker, verifies the result against the acceptance criteria, re-briefs until satisfied, then reports one conclusion up. It runs the tests itself rather than trusting a worker's claim.
+
+**Escalate the brief, not the model.** A worker returning the wrong thing twice for the same reason is a specification problem. Rewrite the brief before reaching for a bigger model.
+
+- `Agent`'s `model` param overrides the definition's frontmatter — raise a single dispatch without editing a definition file.
 - Launch independent agents **in parallel** - one message, multiple tool calls.
 - Continue an existing agent with `SendMessage` rather than re-spawning; it keeps its context.
 - A subagent's final message returns as the result. Relay the conclusion, not the raw file dumps.
@@ -27,6 +42,7 @@ Keep in the main thread only: the plan, key decisions, synthesis of results, and
 - Don't re-read files you just edited to "verify" - the tools already confirm success.
 - Summarize long tool output down to what the decision needs. Drop the rest.
 - When exploring an unknown area, send an `Explore` / `general-purpose` agent and keep only its summary.
+- Delegation is a context lever, not just a cost lever. A worker's file dumps fill the *worker's* context; only its conclusion reaches mine. That is the second reason the lead layer exists.
 
 ## 3. Think Before Coding
 
@@ -83,6 +99,8 @@ For multi-step tasks, state a brief plan:
 ```
 
 Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+The criteria handed to a `lead` **are** its accept/reject gate. Give it weak ones and it can't run its loop — it bounces the work back up instead of closing it out.
 
 ## 7. Test-Driven by Default (Red-Green)
 

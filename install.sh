@@ -42,6 +42,15 @@ mkdir -p "$HOME/.claude"
 # Global instructions
 link_file "$REPO_DIR/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
 
+# Role agents (model-tier hierarchy — see claude/CLAUDE.md section 1).
+# Linked per-file, not as a directory: ~/.claude/agents also holds agents
+# installed by other tools, and a directory symlink would shadow them.
+mkdir -p "$HOME/.claude/agents"
+for agent in "$REPO_DIR"/claude/agents/*.md; do
+    [ -e "$agent" ] || continue
+    link_file "$agent" "$HOME/.claude/agents/$(basename "$agent")"
+done
+
 # Skills and agents live in the seanrobb-plugins marketplace (SeanRobb/claude-plugins).
 # Install with: claude plugin marketplace add git@github.com:SeanRobb/claude-plugins.git
 #               /plugin install personal@seanrobb-plugins

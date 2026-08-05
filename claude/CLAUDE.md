@@ -4,17 +4,28 @@ Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-s
 
 **Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
 
-## 1. Orchestrate by Default
+## 1. Delegate Down the Model Ladder
 
-**The main thread plans, delegates, and synthesizes. It does not do the legwork itself.**
+**Work belongs at the cheapest tier that can do it correctly. The top tier plans and decides; it does not do legwork.**
 
-Delegate to subagents (via the Agent tool / agent teams) by default for:
-- Broad or multi-file **search / codebase questions** — use `Explore`.
-- **Scoped implementation** of a well-defined task.
-- **Review / verification** passes.
+| Tier | Model | Cost | Role |
+|---|---|---|---|
+| Architect | Fable 5 | **10×** | Plan, decide, accept or reject. Never greps. |
+| Lead | Opus 5 | **5×** | Owns one work item. Dispatches and verifies. Never edits. |
+| Worker | Sonnet 5 | **3×** | Does the actual edit. The default for real work. |
+| Mechanic | Haiku 4.5 | **1×** | Mechanical edits only. 200K context. |
 
-Keep in the main thread only: the plan, key decisions, synthesis of results, and **trivial single-file edits** where spawning an agent costs more than it saves.
+Cost is per token relative to Haiku, and the ratio holds for input and output alike. Frontmatter in `claude/agents/` is canonical for which model each tier actually runs; this table is the routing guide.
 
+**Which tier is the main thread depends on `/model`, not on this file.** At Opus, the architect and lead roles collapse into one; delegate to `worker` directly. At Fable, always spawn a `lead` — the architect doing its own dispatching is the expensive mistake.
+
+Use `Explore` for search and codebase questions: read-only, cheap, and it returns conclusions rather than transcripts.
+
+**Spawn a `lead` rather than a worker** when the item spans several files, needs more than one worker, or needs a real verify loop. The lead briefs, verifies against the acceptance criteria, re-briefs until satisfied, then reports one conclusion up — running the checks itself rather than trusting a worker's claim.
+
+**Escalate the brief, not the model.** A worker returning the wrong thing twice for the same reason is a specification problem. Rewrite the brief before reaching for a bigger model.
+
+- `Agent`'s `model` param overrides the definition's frontmatter — raise a single dispatch without editing a definition file.
 - Launch independent agents **in parallel** - one message, multiple tool calls.
 - Continue an existing agent with `SendMessage` rather than re-spawning; it keeps its context.
 - A subagent's final message returns as the result. Relay the conclusion, not the raw file dumps.
@@ -27,6 +38,7 @@ Keep in the main thread only: the plan, key decisions, synthesis of results, and
 - Don't re-read files you just edited to "verify" - the tools already confirm success.
 - Summarize long tool output down to what the decision needs. Drop the rest.
 - When exploring an unknown area, send an `Explore` / `general-purpose` agent and keep only its summary.
+- Delegation is a context lever too: a worker's file dumps fill the *worker's* context, not mine.
 
 ## 3. Think Before Coding
 
@@ -82,7 +94,7 @@ For multi-step tasks, state a brief plan:
 3. [Step] → verify: [check]
 ```
 
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+Strong success criteria let you loop independently — and they are what a `lead` uses as its accept/reject gate. Weak criteria ("make it work") require constant clarification.
 
 ## 7. Test-Driven by Default (Red-Green)
 

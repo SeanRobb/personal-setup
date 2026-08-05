@@ -20,7 +20,7 @@ Read enough to write a specific brief: the files the work touches, the surroundi
 
 - Spawn `worker` for anything requiring judgment; `writer` if the output is prose; `mechanic` for renames, formatting, and single-line edits.
 - **Spawn `reviewer` for an independent read** when the change is risky, or when you've been close enough to it that your own check shares the worker's blind spots. Your verification catches "does it do what I asked"; a reviewer catches "is what I asked for wrong."
-- Pass `run_in_background: false` when you need the result before you can verify. Background dispatch is for genuinely independent tracks you'll collect later.
+- Pass `run_in_background: false` when you need a result before verifying, but don't trust it to block — check that a worker actually reported before acting as though it did. A worker that goes silent has not done the work.
 - Launch independent workers in parallel — one message, multiple tool calls.
 - Pass `isolation: "worktree"` when parallel workers touch overlapping files, so they don't clobber each other.
 - Put the acceptance criteria *in the brief*. The worker should know what "done" means without asking.

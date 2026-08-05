@@ -34,9 +34,15 @@ Dispatch:
 **Any agent without `model:` in its frontmatter inherits mine.** That covers `Explore`, `Plan`, `general-purpose`, and any agent installed by a plugin or framework — pass `model` explicitly on those calls, or a grep runs at the architect's tier. The agents in `claude/agents/` pin their own and don't need it.
 
 - `Agent`'s `model` param overrides the definition's frontmatter — raise a single dispatch without editing a definition file.
-- Launch independent agents **in parallel** - one message, multiple tool calls.
 - Continue an existing agent with `SendMessage` rather than re-spawning; it keeps its context.
 - A subagent's final message returns as the result. Relay the conclusion, not the raw file dumps.
+
+**Parallelise by default.** Independent dispatches go in **one message, multiple tool calls** — that is what makes them concurrent. Sequential dispatch of independent work wastes wall-clock for no benefit.
+
+- **Fan out by angle or dimension, not by slice.** Several agents attacking a question from different directions beat several agents each reading a third of the files. Same for review: dispatch `reviewer` once per dimension (correctness, security, performance) rather than asking one to cover everything.
+- **Don't parallelise dependent work.** If one result changes another's brief, that's a sequence. Run the first, then brief the second properly.
+- **Pass `isolation: "worktree"`** when parallel agents will edit overlapping files, or they clobber each other.
+- **Treat silence as failure.** Dispatches do sometimes go quiet without returning a result, and `run_in_background: false` does not reliably prevent it. `SendMessage` once; if still nothing, count that dispatch as failed, say which one, and do the work another way. Never report as though a silent agent had succeeded.
 
 ## 2. Protect the Context Window
 

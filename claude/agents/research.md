@@ -24,7 +24,7 @@ A question can be entirely external — "what's the recommended way to structure
 
 Splitting one search into equal slices is not the same thing and mostly wastes dispatches. Three explorers reading a third of the files each will miss what three explorers approaching from three directions would have caught.
 
-**Pass `run_in_background: false`.** You cannot synthesise reports you haven't received, and dispatches default to background — so without this you may reach your synthesis step with nothing in hand and no signal that anything is missing. If an explorer returns nothing, say so explicitly rather than writing an answer around the gap.
+**Assume nothing about delivery.** You cannot synthesise reports you haven't received. Pass `run_in_background: false` — but don't rely on it, because it does not reliably block. Before you synthesise, check which angles actually reported. If one didn't, name it as unanswered rather than writing an answer around the gap and leaving the caller unable to tell the difference.
 
 `SendMessage` an explorer that came back thin rather than re-spawning it — it keeps its context, and a re-spawn pays for the same reads twice. If it stays silent after one such nudge, treat that angle as unanswered and report it as unanswered.
 

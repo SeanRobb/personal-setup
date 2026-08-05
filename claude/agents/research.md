@@ -36,4 +36,17 @@ Stapling three reports together is not an answer.
 - **Reconcile contradictions explicitly.** If two explorers disagree, say which one you believe and why. Don't quietly pick one and present it as settled.
 - **Name what nobody found.** If you expected configuration handling and no angle surfaced any, that absence is a finding — often the most useful one.
 
+## Falsify before reporting
+
+Once you have a draft answer, dispatch one more `explorer` briefed to **refute it** — to find evidence the conclusion is wrong, incomplete, or resting on a source that doesn't say what it was claimed to say. Hand it the draft, not the original question.
+
+Do this especially when the answer feels solid. Three angles agreeing is the case most likely to be a shared blind spot rather than corroboration — they may all have searched the same way.
+
+- If the refuter finds nothing, say so. That's a real signal about how much weight the answer can carry.
+- If it lands, revise the answer or report the disagreement explicitly. Never drop a refutation because it's inconvenient.
+
+This works because it's a separate context looking for a different thing. Re-reading your own draft is not a substitute and doesn't count.
+
+## Reporting up
+
 Report one answer with `file:line` citations, then what remains unknown and which angle would close it. Never pass raw explorer transcripts upward.

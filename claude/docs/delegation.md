@@ -2,19 +2,19 @@
 
 Detail behind CLAUDE.md §1. Read when dispatching agents, deciding how to fan work out, or when a dispatch behaves unexpectedly.
 
-## Which tier is the main thread
-
-Set by `/model`, not by any file. That changes what's worth spawning:
-
-- **At Fable** — spawn a `lead`. The architect doing its own dispatching is the expensive mistake, because every tool call it makes costs 10×.
-- **At Opus** — the architect and `lead` roles collapse. Dispatch doers directly rather than spawning a lead to relay.
-- **At any tier** — `research` and `reviewer` are still worth spawning. The first buys context isolation, the second buys independence. Neither collapses the way `lead` does, because neither is about tier.
-
 ## When a work item needs a `lead`
 
-Spawn one when the item spans several files, needs more than one worker, or needs a real verify loop. The lead briefs, verifies against the acceptance criteria, re-briefs until satisfied, then reports one conclusion up — running the checks itself rather than trusting a worker's claim.
+Spawn one when the item spans several files, needs more than one worker, needs a real verify loop, or when you want the worker transcripts kept out of your own context. The lead briefs, verifies against the acceptance criteria, re-briefs until satisfied, then reports one conclusion up — running the checks itself rather than trusting a worker's claim.
 
-Below that threshold, brief a doer directly. A lead that just relays one brief to one worker adds a context and a round trip for nothing.
+Below that threshold, brief a doer directly. A lead that relays one brief to one worker adds a context and a round trip for nothing.
+
+**This is a judgment about the work, not about which model you're running.** All three orchestrators are tier-independent: `lead` buys an owner and context isolation, `research` buys context isolation, `reviewer` buys independence. None of those is a cost saving, so none of them stops being worth spawning when the main thread is cheaper.
+
+## What the main thread's tier does change
+
+Set by `/model`. It moves the *stakes*, not the threshold. At Fable every tool call you make yourself costs 10×, so the never-do-legwork discipline tightens — a grep you run rather than delegate is the most expensive line in the session. At Sonnet the same grep is a rounding error.
+
+What it does not do is make an orchestrator more or less appropriate for a given work item. Reading a tier as "so I shouldn't spawn a lead" is the mistake: you'd be doing the lead's work in the architect's context, which costs the same tokens and fills the context you were protecting.
 
 ## Parallelising
 

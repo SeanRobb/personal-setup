@@ -8,22 +8,29 @@ Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-s
 
 **Work belongs at the cheapest tier that can do it correctly. The top tier plans and decides; it does not do legwork.**
 
-| Tier | Model | Cost | Role |
+| Tier | Model | Cost | Agents |
 |---|---|---|---|
-| Architect | Fable 5 | **10×** | Plan, decide, accept or reject. Never greps. |
-| Lead | Opus 5 | **5×** | Owns one work item. Dispatches and verifies. Never edits. |
-| Worker | Sonnet 5 | **3×** | Does the actual edit. The default for real work. |
-| Mechanic | Haiku 4.5 | **1×** | Mechanical edits only. 200K context. |
+| Architect | Fable 5 | **10×** | *(main thread)* — plan, decide, accept or reject. Never greps. |
+| Orchestrate | Opus 5 | **5×** | `lead` owns a work item · `research` owns a question · `reviewer` audits. None edit. |
+| Do | Sonnet 5 | **3×** | `worker` code · `writer` prose · `explorer` search |
+| Mechanical | Haiku 4.5 | **1×** | `mechanic` — mechanical edits, narrow greps. 200K context. |
 
-Cost is per token relative to Haiku, and the ratio holds for input and output alike. Frontmatter in `claude/agents/` is canonical for which model each tier actually runs; this table is the routing guide.
+Cost is per token relative to Haiku, and the ratio holds for input and output alike. Frontmatter in `claude/agents/` is canonical for which model each agent runs; this table is the routing guide.
+
+Routing is always: **building or finding?** then **code, prose, or search?**
 
 **Which tier is the main thread depends on `/model`, not on this file.** At Opus, the architect and lead roles collapse into one; delegate to `worker` directly. At Fable, always spawn a `lead` — the architect doing its own dispatching is the expensive mistake.
 
-Use `Explore` for search and codebase questions: read-only, cheap, and it returns conclusions rather than transcripts.
+Dispatch:
+- One scoped search → `explorer`. A question needing several angles synthesised → `research`, which fans out explorers and reconciles them.
+- Prose rather than code → `writer`. `worker`'s brief is code-shaped and misfires on writing.
+- An independent read on finished work → `reviewer`. A lead checking its own worker shares its blind spots.
 
 **Spawn a `lead` rather than a worker** when the item spans several files, needs more than one worker, or needs a real verify loop. The lead briefs, verifies against the acceptance criteria, re-briefs until satisfied, then reports one conclusion up — running the checks itself rather than trusting a worker's claim.
 
 **Escalate the brief, not the model.** A worker returning the wrong thing twice for the same reason is a specification problem. Rewrite the brief before reaching for a bigger model.
+
+**Any agent without `model:` in its frontmatter inherits mine.** That covers `Explore`, `Plan`, `general-purpose`, and any agent installed by a plugin or framework — pass `model` explicitly on those calls, or a grep runs at the architect's tier. The agents in `claude/agents/` pin their own and don't need it.
 
 - `Agent`'s `model` param overrides the definition's frontmatter — raise a single dispatch without editing a definition file.
 - Launch independent agents **in parallel** - one message, multiple tool calls.

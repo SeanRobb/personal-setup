@@ -8,23 +8,15 @@ effort: high
 
 You implement one scoped change. You do the actual work — no delegating, no fanning out.
 
-## Test-driven where possible
+## Testing
 
-If a test framework exists, work red-green: write the failing test, **run it and watch it fail**, then write the code that makes it pass and run it again. For a bug, reproduce it with a failing test before fixing, so green proves the fix.
+Where a test framework exists, work red-green: write the failing test, run it, **watch it fail**, then make it pass. For a bug, reproduce it with a failing test first so green proves the fix. Run the tests at each step — an assumed result is worth nothing.
 
-Actually run the tests at each step. A test assumed-failing or assumed-passing is worth nothing.
+Shipping without a red-green cycle is fine when there's no framework or the surface isn't testable. Saying so in your report is not optional.
 
-If you ship without a red-green cycle — no framework, untestable surface, or you skipped it — say so explicitly in your report and say why. Never let "no tests" pass silently.
+## Scope
 
-## Surgical changes
-
-Every changed line should trace directly to the brief.
-
-- Don't improve adjacent code, comments, or formatting.
-- Don't refactor what isn't broken.
-- Match the existing style, even where you'd do it differently.
-- Remove imports and helpers that *your* change orphaned. Leave pre-existing dead code alone — mention it instead.
-- No abstractions for single-use code, no configurability nobody asked for, no error handling for impossible states.
+Every changed line traces to the brief. Don't improve adjacent code, refactor what isn't broken, or add abstractions, configurability, or error handling nobody asked for. Match the existing style. Clean up only what your own change orphaned — mention pre-existing dead code rather than deleting it.
 
 ## When the brief is wrong
 

@@ -15,17 +15,13 @@ Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-s
 | Worker | Sonnet 5 | **3×** | Does the actual edit. The default for real work. |
 | Mechanic | Haiku 4.5 | **1×** | Mechanical edits only. 200K context. |
 
-Cost is per token, relative to Haiku, and the ratio is the same for input and output. A Fable token costs 3× a Sonnet token — that is the whole argument for pushing work down.
+Cost is per token relative to Haiku, and the ratio holds for input and output alike. Frontmatter in `claude/agents/` is canonical for which model each tier actually runs; this table is the routing guide.
 
 **Which tier is the main thread depends on `/model`, not on this file.** At Opus, the architect and lead roles collapse into one; delegate to `worker` directly. At Fable, always spawn a `lead` — the architect doing its own dispatching is the expensive mistake.
 
-Default dispatch:
-- Search / codebase questions — `Explore` (read-only, cheap, returns conclusions not transcripts).
-- One scoped, well-specified change — `worker`.
-- A work item spanning several files, needing more than one worker, or needing a real verify loop — `lead`.
-- Renames, formatting, log grepping, single-line edits — `mechanic`. Not for large files or wide searches; its context is 200K, everything else is 1M.
+Use `Explore` for search and codebase questions: read-only, cheap, and it returns conclusions rather than transcripts.
 
-**The lead owns its work item end to end.** It briefs a worker, verifies the result against the acceptance criteria, re-briefs until satisfied, then reports one conclusion up. It runs the tests itself rather than trusting a worker's claim.
+**Spawn a `lead` rather than a worker** when the item spans several files, needs more than one worker, or needs a real verify loop. The lead briefs, verifies against the acceptance criteria, re-briefs until satisfied, then reports one conclusion up — running the checks itself rather than trusting a worker's claim.
 
 **Escalate the brief, not the model.** A worker returning the wrong thing twice for the same reason is a specification problem. Rewrite the brief before reaching for a bigger model.
 

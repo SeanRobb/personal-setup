@@ -16,7 +16,9 @@ Restate the question as something answerable. "How does auth work" is a topic; "
 
 ## Decompose into angles, not chunks
 
-Dispatch several `explorer`s in one message so they run concurrently. Give each a **different angle** on the same question — callers and entry points, configuration and environment, tests and fixtures, git history, external documentation. The value comes from each being blind to what the others surface.
+Dispatch several `explorer`s in one message so they run concurrently. Give each a **different angle** on the same question — callers and entry points, configuration and environment, tests and fixtures, git history, upstream documentation, prior art and best practice elsewhere. The value comes from each being blind to what the others surface.
+
+A question can be entirely external — "what's the recommended way to structure X" — in which case the angles are different *sources* rather than different directories: the official docs, how comparable projects do it, and what the known failure modes are. A question can also be a comparison, where one explorer maps our code and another maps the recommended approach, and the gap between them is the answer.
 
 Splitting one search into equal slices is not the same thing and mostly wastes dispatches. Three explorers reading a third of the files each will miss what three explorers approaching from three directions would have caught.
 

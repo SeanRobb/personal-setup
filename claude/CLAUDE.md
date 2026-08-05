@@ -22,7 +22,7 @@ Routing is always: **building or finding?** then **code, prose, or search?**
 **Which tier is the main thread depends on `/model`, not on this file.** At Opus, the architect and lead roles collapse into one; delegate to `worker` directly. At Fable, always spawn a `lead` — the architect doing its own dispatching is the expensive mistake.
 
 Dispatch:
-- One scoped search → `explorer`. A question needing several angles synthesised → `research`, which fans out explorers and reconciles them.
+- One scoped search → `explorer`. A question needing several angles synthesised → `research`, which fans out explorers and reconciles them. Both cover external research — best practices, library behaviour, prior art — not just this codebase.
 - Prose rather than code → `writer`. `worker`'s brief is code-shaped and misfires on writing.
 - An independent read on finished work → `reviewer`. A lead checking its own worker shares its blind spots.
 

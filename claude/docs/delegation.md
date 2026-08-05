@@ -2,23 +2,15 @@
 
 Detail behind CLAUDE.md §1. Read when dispatching agents, deciding how to fan work out, or when a dispatch behaves unexpectedly.
 
-## When a work item needs a `lead`
+## Choosing an orchestrator
 
-Spawn one when the item spans several files, needs more than one worker, needs a real verify loop, or when you want the worker transcripts kept out of your own context. The lead briefs, verifies against the acceptance criteria, re-briefs until satisfied, then reports one conclusion up — running the checks itself rather than trusting a worker's claim.
+`lead` buys an owner and context isolation, `research` buys context isolation, `reviewer` buys independence. **None of those is a cost saving, so none stops being worth spawning when the main thread is cheaper.**
 
-Below that threshold, brief a doer directly. A lead that relays one brief to one worker adds a context and a round trip for nothing.
+What the main thread's tier does change is the stakes. At Fable every tool call you make yourself costs 10×, so the never-do-legwork discipline tightens — a grep you run rather than delegate is the most expensive line in the session. At Sonnet the same grep is a rounding error. Declining to spawn an orchestrator doesn't save that: you end up doing its work in the architect's context, at the same token cost, filling the context you were protecting.
 
-**This is a judgment about the work, not about which model you're running.** All three orchestrators are tier-independent: `lead` buys an owner and context isolation, `research` buys context isolation, `reviewer` buys independence. None of those is a cost saving, so none of them stops being worth spawning when the main thread is cheaper.
-
-## What the main thread's tier does change
-
-Set by `/model`. It moves the *stakes*, not the threshold. At Fable every tool call you make yourself costs 10×, so the never-do-legwork discipline tightens — a grep you run rather than delegate is the most expensive line in the session. At Sonnet the same grep is a rounding error.
-
-What it does not do is make an orchestrator more or less appropriate for a given work item. Reading a tier as "so I shouldn't spawn a lead" is the mistake: you'd be doing the lead's work in the architect's context, which costs the same tokens and fills the context you were protecting.
+Below the `lead` threshold (see CLAUDE.md §1), brief a doer directly. A lead relaying one brief to one worker adds a context and a round trip for nothing. Spawn one anyway when you want worker transcripts kept out of your own context — that's a fourth reason on top of the three in §1.
 
 ## Parallelising
-
-**Independent dispatches go in one message, multiple tool calls.** That is what makes them concurrent; sequential dispatch of independent work wastes wall-clock for no benefit.
 
 - **Fan out by angle or dimension, not by slice.** Several agents attacking a question from different directions beat several agents each reading a third of the files. Same for review: dispatch `reviewer` once per dimension (correctness, security, performance) rather than asking one to cover everything.
 - **Don't parallelise dependent work.** If one result changes another's brief, that's a sequence. Run the first, then brief the second properly.
@@ -27,22 +19,14 @@ What it does not do is make an orchestrator more or less appropriate for a given
 
 ## When a dispatch goes quiet
 
-Dispatches sometimes return a spawn confirmation and then never report. `run_in_background: false` does **not** reliably prevent this — observed directly: two agents dispatched in one message with the flag set both returned spawn confirmations, work continued, one reported many turns later and the other took ten minutes.
+CLAUDE.md §1 has the protocol: `SendMessage` once, then treat the dispatch as failed and say which one. The evidence behind it, and the calibration:
 
-So:
+`run_in_background: false` does **not** reliably block — dispatches with the flag set have returned a spawn confirmation and then reported many turns later, or not at all.
 
-1. `SendMessage` the agent once, asking for its result.
-2. If it stays silent, count that dispatch as failed, say which one, and do the work another way.
-3. Never report as though a silent agent had succeeded.
-
-Two calibration notes from getting this wrong in both directions: a slow agent is not a dead one — ten minutes is normal for a `research` fan-out — and pinging repeatedly does not help. Once, then move on.
+A slow agent is not a dead one: ten minutes is normal for a `research` fan-out. And pinging repeatedly doesn't help — once, then move on. Both directions of this have been got wrong in practice.
 
 ## Continuing an agent
 
-`SendMessage` an existing agent rather than re-spawning it. It keeps its context; a re-spawn discards that and pays for the same file reads twice.
+`SendMessage` an existing agent rather than re-spawning it. It keeps its context; a re-spawn discards that and pays for the same file reads twice. Relay the conclusion upward, not the raw file dumps.
 
-Whether an agent can `SendMessage` a subagent *it* spawned is unverified. Don't build a loop that depends on it without a fallback.
-
-## Reporting
-
-A subagent's final message is the result. Relay the conclusion, not the raw file dumps — the point of the dispatch was to keep those out of this context.
+Whether an agent can `SendMessage` a subagent *it* spawned is unverified — don't build a loop that depends on it without a fallback.

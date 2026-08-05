@@ -15,23 +15,25 @@ Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-s
 | Do | Sonnet 5 | **3×** | `worker` code · `writer` prose · `explorer` search |
 | Mechanical | Haiku 4.5 | **1×** | `mechanic` — mechanical edits, narrow greps. 200K context. |
 
-Cost is per token relative to Haiku, and the ratio holds for input and output alike.
+Cost is per token relative to Haiku, and the ratio holds for input and output alike. Frontmatter in `claude/agents/` is canonical for which model each agent runs; this table is the routing guide.
 
 Routing: **build, find, or judge?** Building then splits by output — code, prose, or a mechanical edit.
 
+- One scoped code change → `worker`. Several files, more than one worker, or a real verify loop → `lead`.
+- Prose rather than code → `writer`. `worker`'s brief is code-shaped and misfires on writing.
 - A question needing judgment about what to search and what results mean → `explorer`; several angles synthesised → `research`. Both cover external research — best practices, library behaviour, prior art — not just this codebase.
 - A *known* pattern you just need the hits for → `mechanic` at 1×. The split is judgment, not breadth: "find every call site of `foo`" is mechanical; "how is auth enforced" is not.
-- Prose rather than code → `writer`. `worker`'s brief is code-shaped and misfires on writing.
 - An independent read on finished work → `reviewer`. A lead checking its own worker shares its blind spots.
-- Several files, more than one worker, or a real verify loop → `lead`.
 
-**Parallelise by default.** Independent dispatches go in one message, multiple tool calls. Fan out by angle, not by slice. See [Delegation](~/.claude/docs/delegation.md).
+All three orchestrators are worth spawning at any tier — the main thread's model changes what your own legwork costs, not whether a work item needs an owner. See [Delegation](~/.claude/docs/delegation.md).
+
+**Parallelise by default.** Independent dispatches go in one message, multiple tool calls. Fan out by angle, not by slice.
 
 **Treat a silent dispatch as failed.** `SendMessage` once; if still nothing, say which dispatch failed and do the work another way. Never report as though a silent agent succeeded.
 
-**Escalate the brief, not the model.** A worker returning the wrong thing twice for the same reason is a specification problem.
+**Escalate the brief, not the model.** A worker returning the wrong thing twice for the same reason is a specification problem — rewrite the brief before reaching for a bigger model.
 
-**Agents without `model:` inherit mine** — `Plan`, `general-purpose`, and plugin or framework agents. Pass `model` explicitly on those calls. (`Explore` is capped at Opus, so it inherits but never exceeds 5×.) Our agents pin their own; see [Agent config](~/.claude/docs/agent-config.md).
+**Agents without `model:` inherit mine** — `Plan`, `general-purpose`, and plugin or framework agents. Pass `model` explicitly on those calls. Ours pin their own; see [Agent config](~/.claude/docs/agent-config.md).
 
 ## 2. Protect the Context Window
 
@@ -97,11 +99,7 @@ Strong success criteria let you loop independently — and they are what a `lead
 - Actually run the test at each step — a test assumed-failing or assumed-passing is worth nothing.
 - **If a change ships without a red-green cycle** (no test framework, untestable surface, or you skipped it), say so explicitly and tell me *why*, so I can decide whether that's acceptable. Never let "no tests" pass silently.
 
----
-
 ## Reference docs
-
-Paths are absolute because this file loads in every project — a relative `.claude/` path would resolve against whatever repo is open.
 
 | Doc | Path | When to read |
 |---|---|---|

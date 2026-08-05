@@ -53,9 +53,9 @@ for agent in "$REPO_DIR"/claude/agents/*.md; do
     link_file "$agent" "$HOME/.claude/agents/$(basename "$agent")"
 done
 
-# Reference docs linked from CLAUDE.md. Linked per-file for the same reason as
-# the agents above, and referenced by absolute ~/.claude path in CLAUDE.md
-# because that file loads in every project.
+# Reference docs linked from CLAUDE.md by absolute ~/.claude path, because
+# CLAUDE.md loads in every project and a relative path would resolve against
+# whichever repo is open.
 mkdir -p "$HOME/.claude/docs"
 for doc in "$REPO_DIR"/claude/docs/*.md; do
     link_file "$doc" "$HOME/.claude/docs/$(basename "$doc")"

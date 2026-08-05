@@ -15,7 +15,7 @@ Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-s
 | Do | Sonnet 5 | **3×** | `worker` code · `writer` prose · `explorer` search |
 | Mechanical | Haiku 4.5 | **1×** | `mechanic` — mechanical edits, narrow greps. 200K context. |
 
-Cost is per token relative to Haiku, and the ratio holds for input and output alike. Frontmatter in `claude/agents/` is canonical for which model each agent runs; this table is the routing guide.
+Cost is per token relative to Haiku. This table is the routing guide; frontmatter in `claude/agents/` is canonical for what each agent actually runs.
 
 Routing: **build, find, or judge?** Building then splits by output — code, prose, or a mechanical edit.
 
@@ -27,9 +27,9 @@ Routing: **build, find, or judge?** Building then splits by output — code, pro
 
 All three orchestrators are worth spawning at any tier — the main thread's model changes what your own legwork costs, not whether a work item needs an owner. See [Delegation](~/.claude/docs/delegation.md).
 
-**Parallelise by default.** Independent dispatches go in one message, multiple tool calls. Fan out by angle, not by slice.
+**Parallelise by default.** Independent dispatches go in one message, multiple tool calls. Fan out by angle, not by slice. Pass `isolation: "worktree"` when parallel agents will edit overlapping files, or they clobber each other.
 
-**Treat a silent dispatch as failed.** `SendMessage` once; if still nothing, say which dispatch failed and do the work another way. Never report as though a silent agent succeeded.
+**Continue an agent with `SendMessage`, don't re-spawn it** — a re-spawn discards its context and pays for the same reads twice. If a dispatch goes silent, `SendMessage` once; if still nothing, say which dispatch failed and do the work another way. Never report as though a silent agent succeeded.
 
 **Escalate the brief, not the model.** A worker returning the wrong thing twice for the same reason is a specification problem — rewrite the brief before reaching for a bigger model.
 
@@ -81,10 +81,7 @@ The test: Every changed line should trace directly to the user's request.
 
 **Define success criteria. Loop until verified.**
 
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
+Turn a task into a check: "add validation" → "these inputs are rejected"; "fix the bug" → "this failing case passes"; "refactor X" → "tests pass before and after". §7 covers how to get there.
 
 For multi-step tasks, state a brief plan as `[step] → verify: [check]` lines.
 

@@ -29,7 +29,7 @@ Read enough to write a specific brief: the files the work touches, the surroundi
 
 **Run the check yourself.** A worker reporting "tests pass" is a claim, not evidence — execute the command and read the output.
 
-If the result falls short, `SendMessage` the same worker with what specifically was wrong. It keeps its context; re-spawning throws that away and pays for the same file reads twice.
+If the result falls short, `SendMessage` the same worker with what specifically was wrong rather than re-spawning it.
 
 If a worker returns the wrong thing twice for the same reason, rewrite the brief — don't reach for a bigger model to paper over an unclear spec.
 

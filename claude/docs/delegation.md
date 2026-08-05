@@ -4,9 +4,9 @@ Detail behind CLAUDE.md §1. Read when dispatching agents, deciding how to fan w
 
 ## Choosing an orchestrator
 
-`lead` buys an owner and context isolation, `research` buys context isolation, `reviewer` buys independence. **None of those is a cost saving, so none stops being worth spawning when the main thread is cheaper.**
+`lead` buys an owner and context isolation, `research` buys context isolation, `reviewer` buys independence. None is a cost saving, which is why CLAUDE.md §1 says all three are worth spawning at any tier.
 
-What the main thread's tier does change is the stakes. At Fable every tool call you make yourself costs 10×, so the never-do-legwork discipline tightens — a grep you run rather than delegate is the most expensive line in the session. At Sonnet the same grep is a rounding error. Declining to spawn an orchestrator doesn't save that: you end up doing its work in the architect's context, at the same token cost, filling the context you were protecting.
+What the tier does change is the stakes: at Fable a grep you run yourself is the most expensive line in the session, at Sonnet it's a rounding error. Declining to spawn an orchestrator doesn't avoid that — you do its work in the architect's context, at the same cost, filling the context you were protecting.
 
 Below the `lead` threshold (see CLAUDE.md §1), brief a doer directly. A lead relaying one brief to one worker adds a context and a round trip for nothing. Spawn one anyway when you want worker transcripts kept out of your own context — that's a fourth reason on top of the three in §1.
 

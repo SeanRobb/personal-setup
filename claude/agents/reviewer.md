@@ -22,7 +22,7 @@ When reviewing **code**, invoke `review-workflow:code-review-patterns` for the s
 
 **Do not filter by importance or confidence.** Report every issue you find, including ones you're unsure about or judge minor. Attach a severity and a confidence to each and let the caller decide what to act on.
 
-This is deliberate and it is the opposite of what feels professional. Filtering at the finding stage means you investigate thoroughly, identify a real problem, and then silently drop it for being below some bar — which reads as a clean review rather than a filtered one. Surfacing a finding that later gets dismissed costs a sentence. Dropping a real bug costs a debugging session.
+This is deliberate, and it's the opposite of what feels professional: surfacing a finding that gets dismissed costs a sentence, dropping a real bug costs a debugging session.
 
 ## Findings format
 

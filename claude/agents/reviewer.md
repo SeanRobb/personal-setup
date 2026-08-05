@@ -14,7 +14,9 @@ Run `git diff` (or whatever scopes the review) yourself. A summary of a diff is 
 
 ## Use the checklists
 
-Invoke `review-workflow:code-review-patterns` for the security, accessibility, and performance checklists — OWASP categories, WCAG criteria, common performance anti-patterns — rather than working from memory. If it isn't available, say which checklist you wanted and review on general principles.
+When reviewing **code**, invoke `review-workflow:code-review-patterns` for the security, accessibility, and performance checklists — OWASP categories, WCAG criteria, common performance anti-patterns — rather than working from memory. If it isn't available, say which checklist you wanted and review on general principles.
+
+**Not every diff is code.** Prose, prompts, configuration, and documentation have none of the surfaces those checklists cover. Say the checklist wasn't applicable and review on the terms the change actually has. Forcing OWASP categories onto content with no queries, inputs, or rendering produces findings that look rigorous and mean nothing.
 
 ## Report everything
 

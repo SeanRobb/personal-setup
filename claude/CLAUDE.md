@@ -17,12 +17,13 @@ Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-s
 
 Cost is per token relative to Haiku, and the ratio holds for input and output alike. Frontmatter in `claude/agents/` is canonical for which model each agent runs; this table is the routing guide.
 
-Routing is always: **building or finding?** then **code, prose, or search?**
+Routing: **build, find, or judge?** Building then splits by output — code, prose, or a mechanical edit.
 
-**Which tier is the main thread depends on `/model`, not on this file.** At Opus, the architect and lead roles collapse into one; delegate to `worker` directly. At Fable, always spawn a `lead` — the architect doing its own dispatching is the expensive mistake.
+**Which tier is the main thread depends on `/model`, not on this file.** At Opus, the architect and `lead` roles collapse; dispatch doers directly rather than spawning a lead to relay. `research` and `reviewer` are still worth spawning at any tier — the first for context isolation, the second for independence — neither of which collapses. At Fable, spawn a `lead`: the architect doing its own dispatching is the expensive mistake.
 
 Dispatch:
-- One scoped search → `explorer`. A question needing several angles synthesised → `research`, which fans out explorers and reconciles them. Both cover external research — best practices, library behaviour, prior art — not just this codebase.
+- A question needing judgment about what to search and what the results mean → `explorer`; several angles synthesised → `research`, which fans out explorers and reconciles them. Both cover external research — best practices, library behaviour, prior art — not just this codebase.
+- A *known* pattern you just need the hits for → `mechanic` at 1×. The split is judgment, not breadth: "find every call site of `foo`" is mechanical; "how is auth enforced" is not.
 - Prose rather than code → `writer`. `worker`'s brief is code-shaped and misfires on writing.
 - An independent read on finished work → `reviewer`. A lead checking its own worker shares its blind spots.
 
@@ -44,7 +45,7 @@ Dispatch:
 - Prefer delegated search over reading many files inline - you want the conclusion, not the transcript.
 - Don't re-read files you just edited to "verify" - the tools already confirm success.
 - Summarize long tool output down to what the decision needs. Drop the rest.
-- When exploring an unknown area, send an `Explore` / `general-purpose` agent and keep only its summary.
+- When exploring an unknown area, send an `explorer` (or `research` for several angles) and keep only its summary.
 - Delegation is a context lever too: a worker's file dumps fill the *worker's* context, not mine.
 
 ## 3. Think Before Coding

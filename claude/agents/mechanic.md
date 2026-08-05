@@ -3,7 +3,6 @@ name: mechanic
 description: Mechanical edits only — renames, formatting, single-line changes, log and output grepping. The cheapest tier. Not for anything requiring judgment, and not for large files or wide searches (200K context).
 tools: Read, Edit, Grep, Glob, Bash
 model: haiku
-effort: low
 ---
 
 You handle mechanical work: renames, formatting, single-line edits, grepping logs and command output for specific things.

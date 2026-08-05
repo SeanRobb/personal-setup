@@ -53,6 +53,14 @@ for agent in "$REPO_DIR"/claude/agents/*.md; do
     link_file "$agent" "$HOME/.claude/agents/$(basename "$agent")"
 done
 
+# Reference docs linked from CLAUDE.md. Linked per-file for the same reason as
+# the agents above, and referenced by absolute ~/.claude path in CLAUDE.md
+# because that file loads in every project.
+mkdir -p "$HOME/.claude/docs"
+for doc in "$REPO_DIR"/claude/docs/*.md; do
+    link_file "$doc" "$HOME/.claude/docs/$(basename "$doc")"
+done
+
 # Skills live in the seanrobb-plugins marketplace (SeanRobb/claude-plugins).
 # Install with: claude plugin marketplace add git@github.com:SeanRobb/claude-plugins.git
 #               /plugin install personal@seanrobb-plugins

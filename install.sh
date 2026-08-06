@@ -1,5 +1,5 @@
 #!/bin/bash
-# install.sh - Set up symlinks for dotfiles and Claude Code config
+# install.sh - Set up symlinks for dotfiles
 # Works on any Mac - run after cloning the repo
 
 set -e
@@ -35,35 +35,30 @@ link_file "$REPO_DIR/.zshrc" "$HOME/.zshrc"
 link_file "$REPO_DIR/.profile" "$HOME/.profile"
 
 # --- Claude Code ---
+# Claude config used to live here and get symlinked into ~/.claude. It now
+# ships from the seanrobb-plugins marketplace (SeanRobb/claude-plugins), so it
+# reaches web sessions too rather than only machines that ran this script:
+#
+#   claude plugin marketplace add git@github.com:SeanRobb/claude-plugins.git
+#   /plugin install delegation@seanrobb-plugins   # tier agents + working guidelines
+#   /plugin install personal@seanrobb-plugins     # personal skills
+#
+# Clean up the symlinks the old layout left behind, so a machine that pulls
+# this commit isn't left with a broken ~/.claude/CLAUDE.md pointing at a
+# directory that no longer exists.
 echo ""
 echo "Claude Code:"
-mkdir -p "$HOME/.claude"
-
-# Global instructions
-link_file "$REPO_DIR/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
-
-# Role agents for the model-tier hierarchy (see claude/CLAUDE.md section 1).
-# These live here, not in the plugins marketplace, because they version 1:1
-# with that section — the tier contract and the agents implementing it have
-# to change together. Distributable agents still belong in claude-plugins.
-# Linked per-file rather than as a directory: ~/.claude/agents also holds
-# agents installed by other tools, and a directory symlink would shadow them.
-mkdir -p "$HOME/.claude/agents"
-for agent in "$REPO_DIR"/claude/agents/*.md; do
-    link_file "$agent" "$HOME/.claude/agents/$(basename "$agent")"
+removed=0
+for link in "$HOME/.claude/CLAUDE.md" "$HOME"/.claude/agents/*.md "$HOME"/.claude/docs/*.md; do
+    if [ -L "$link" ] && case "$(readlink "$link")" in "$REPO_DIR/claude/"*) true ;; *) false ;; esac; then
+        rm "$link"
+        echo "  Removed stale link $link"
+        removed=$((removed + 1))
+    fi
 done
-
-# Reference docs linked from CLAUDE.md by absolute ~/.claude path, because
-# CLAUDE.md loads in every project and a relative path would resolve against
-# whichever repo is open.
-mkdir -p "$HOME/.claude/docs"
-for doc in "$REPO_DIR"/claude/docs/*.md; do
-    link_file "$doc" "$HOME/.claude/docs/$(basename "$doc")"
-done
-
-# Skills live in the seanrobb-plugins marketplace (SeanRobb/claude-plugins).
-# Install with: claude plugin marketplace add git@github.com:SeanRobb/claude-plugins.git
-#               /plugin install personal@seanrobb-plugins
+if [ "$removed" -eq 0 ]; then
+    echo "  No stale links (config now installs from the seanrobb-plugins marketplace)"
+fi
 
 echo ""
 echo "=== Done! ==="
